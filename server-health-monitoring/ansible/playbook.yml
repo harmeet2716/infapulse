@@ -1,0 +1,15 @@
+---
+# Master Ansible Playbook for ServerPulse
+# Configures the monitored Linux target node and the Nagios Core monitoring server.
+
+- name: Configure Monitored Target Linux Server (NRPE, Plugins, HTTP, SSH)
+  hosts: target_servers
+  become: true
+  roles:
+    - target_server
+
+- name: Configure Nagios Core Monitoring Server (Hosts, Services, Validation)
+  hosts: nagios_servers
+  become: true
+  roles:
+    - nagios_server

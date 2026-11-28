@@ -1,0 +1,16 @@
+# Managed by Ansible - ServerPulse Host Definitions
+
+define host {
+    use                     generic-host
+    host_name               serverpulse-target
+    alias                   Target Linux Node (Ubuntu 22.04)
+    address                 serverpulse-target
+    check_command           check_target_ping
+    max_check_attempts      3
+    check_interval          1
+    retry_interval          1
+    check_period            24x7
+    contacts                nagiosadmin
+    notification_interval   10
+    notification_period     24x7
+}

@@ -1,0 +1,3 @@
+# Copy to terraform.tfvars if using Windows PowerShell instead of Ubuntu WSL2
+# For Ubuntu on WSL2 with Docker Desktop integration enabled, the default unix:///var/run/docker.sock works directly.
+# docker_host = "npipe:////./pipe/dockerDesktopLinuxEngine"

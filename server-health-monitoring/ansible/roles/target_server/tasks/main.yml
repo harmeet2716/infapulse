@@ -1,0 +1,49 @@
+---
+# Target Server Role: Installs/ensures NRPE, monitoring plugins, Nginx, and SSH
+
+- name: Ensure required monitoring and service packages are installed
+  apt:
+    name:
+      - nagios-nrpe-server
+      - monitoring-plugins
+      - nginx
+      - openssh-server
+      - bc
+      - procps
+    state: present
+    update_cache: false
+
+- name: Ensure custom Nagios plugins directory exists
+  file:
+    path: /usr/local/lib/nagios/plugins
+    state: directory
+    mode: "0755"
+
+- name: Deploy custom CPU utilization check plugin
+  copy:
+    src: "{{ playbook_dir }}/../docker/target-linux/plugins/check_cpu.sh"
+    dest: /usr/local/lib/nagios/plugins/check_cpu.sh
+    mode: "0755"
+
+- name: Deploy custom Memory utilization check plugin
+  copy:
+    src: "{{ playbook_dir }}/../docker/target-linux/plugins/check_mem.sh"
+    dest: /usr/local/lib/nagios/plugins/check_mem.sh
+    mode: "0755"
+
+- name: Deploy NRPE configuration with ServerPulse check commands and thresholds
+  template:
+    src: nrpe_local.cfg.j2
+    dest: /etc/nagios/nrpe.d/serverpulse.cfg
+    mode: "0644"
+  notify: Restart NRPE
+
+- name: Ensure nagios-nrpe-server, nginx, and ssh services are running
+  service:
+    name: "{{ item }}"
+    state: started
+    enabled: true
+  loop:
+    - ssh
+    - nginx
+    - nagios-nrpe-server

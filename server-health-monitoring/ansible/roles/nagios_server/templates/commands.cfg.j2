@@ -1,0 +1,21 @@
+# Managed by Ansible - ServerPulse Nagios Command Definitions
+
+define command {
+    command_name    check_nrpe_cmd
+    command_line    /usr/lib/nagios/plugins/check_nrpe -H $HOSTADDRESS$ -t 15 -c $ARG1$
+}
+
+define command {
+    command_name    check_target_ping
+    command_line    /usr/lib/nagios/plugins/check_ping -H $HOSTADDRESS$ -w 100.0,20% -c 500.0,60% -p 3
+}
+
+define command {
+    command_name    check_target_http
+    command_line    /usr/lib/nagios/plugins/check_http -H $HOSTADDRESS$ -p $ARG1$ -w 2 -c 5
+}
+
+define command {
+    command_name    check_target_ssh
+    command_line    /usr/lib/nagios/plugins/check_ssh -p $ARG1$ $HOSTADDRESS$
+}

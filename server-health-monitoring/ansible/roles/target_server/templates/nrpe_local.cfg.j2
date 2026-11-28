@@ -1,0 +1,9 @@
+# Managed by Ansible - ServerPulse NRPE Commands
+# Defines remote CPU, Memory, and Disk checks with Warning/Critical thresholds.
+
+allowed_hosts=127.0.0.1,::1,172.16.0.0/12,10.0.0.0/8,192.168.0.0/16
+dont_blame_nrpe=1
+
+command[check_cpu]=/usr/local/lib/nagios/plugins/check_cpu.sh -w {{ cpu_warn }} -c {{ cpu_crit }}
+command[check_mem]=/usr/local/lib/nagios/plugins/check_mem.sh -w {{ mem_warn }} -c {{ mem_crit }}
+command[check_disk]=/usr/lib/nagios/plugins/check_disk -w {{ disk_warn_free }} -c {{ disk_crit_free }} -p /

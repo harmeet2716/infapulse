@@ -1,0 +1,14 @@
+---
+- name: Stop InfraPulse Monitoring Stack
+  hosts: monitoring_hosts
+  gather_facts: false
+
+  vars:
+    project_root: "{{ playbook_dir }}/.."
+
+  tasks:
+    - name: Stop and remove InfraPulse Docker Compose containers
+      ansible.builtin.command: docker compose down
+      args:
+        chdir: "{{ project_root }}"
+      changed_when: true

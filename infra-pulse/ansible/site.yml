@@ -1,0 +1,70 @@
+---
+- name: Configure and Deploy InfraPulse Monitoring Stack
+  hosts: monitoring_hosts
+  gather_facts: true
+
+  vars:
+    project_root: "{{ playbook_dir }}/.."
+
+  tasks:
+    - name: Verify Docker is installed and accessible
+      ansible.builtin.command: docker --version
+      register: docker_version
+      changed_when: false
+
+    - name: Display detected Docker version
+      ansible.builtin.debug:
+        msg: "Detected {{ docker_version.stdout }}"
+
+    - name: Verify Docker Compose plugin is installed
+      ansible.builtin.command: docker compose version
+      register: compose_version
+      changed_when: false
+
+    - name: Verify Docker daemon is running
+      ansible.builtin.command: docker info
+      register: docker_info
+      changed_when: false
+
+    - name: Ensure monitoring configuration directories exist
+      ansible.builtin.file:
+        path: "{{ project_root }}/{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - monitoring/prometheus
+        - monitoring/grafana/provisioning/datasources
+        - monitoring/grafana/provisioning/dashboards
+        - monitoring/grafana/dashboards
+
+    - name: Verify Prometheus configuration file is present
+      ansible.builtin.stat:
+        path: "{{ project_root }}/monitoring/prometheus/prometheus.yml"
+      register: prom_config
+      failed_when: not prom_config.stat.exists
+
+    - name: Build and start InfraPulse services using Docker Compose
+      ansible.builtin.command: docker compose up -d --build
+      args:
+        chdir: "{{ project_root }}"
+      register: compose_up
+      changed_when: true
+
+    - name: Wait for FastAPI backend health endpoint to respond
+      ansible.builtin.uri:
+        url: http://localhost:8000/api/health
+        method: GET
+        status_code: 200
+      register: backend_health
+      retries: 12
+      delay: 3
+      until: backend_health.status == 200
+
+    - name: Print InfraPulse deployment summary
+      ansible.builtin.debug:
+        msg:
+          - "InfraPulse is up and running!"
+          - "React Dashboard: http://localhost:3000"
+          - "FastAPI Docs:    http://localhost:8000/docs"
+          - "Prometheus UI:   http://localhost:9090"
+          - "Grafana UI:      http://localhost:3001 (admin / admin)"
