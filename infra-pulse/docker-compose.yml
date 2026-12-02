@@ -29,6 +29,7 @@ services:
     build:
       context: ./agent
     container_name: infrapulse-agent
+    hostname: infrapulse-node-01
     environment:
       - BACKEND_URL=http://backend:8000/api/metrics
       - SERVER_ID=infrapulse-node-01
